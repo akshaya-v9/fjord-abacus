@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glacier-Floe Abacus</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud" aria-label="Game HUD">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <div>
+          <h1 class="brand-title">Glacier-Floe Abacus</h1>
+          <p class="brand-subtitle">Fjord Strategy Edition</p>
+        </div>
+      </div>
+
+      <div class="hud-stats" role="status" aria-live="polite">
+        <div class="stat-pill">
+          <span class="stat-label">Level</span>
+          <span class="stat-value" id="hud-level">1</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Score</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Moves</span>
+          <span class="stat-value" id="hud-moves">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Target Matches</span>
+          <span class="stat-value" id="hud-matches">0 / 4</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="btn btn-icon" id="btn-audio" type="button" title="Toggle Sound" aria-label="Toggle Sound" aria-pressed="true">
+          🔊
+        </button>
+        <button class="btn btn-secondary" id="btn-undo" type="button" disabled>Undo</button>
+        <button class="btn btn-secondary" id="btn-reset" type="button">Reset</button>
+        <button class="btn btn-primary" id="btn-help" type="button">Rules</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="canvas-frame">
+        <canvas id="game-canvas" width="900" height="640" aria-label="Glacier-Floe Abacus Game Board"></canvas>
+
+        <!-- Start / Title Overlay -->
+        <div class="overlay" id="overlay-start">
+          <div class="modal-card">
+            <p class="modal-kicker">Nordic Strategy Puzzle</p>
+            <h2>Glacier-Floe Abacus</h2>
+            <p class="modal-copy">
+              Shift carved ice beads along the fjord rods to balance each row and column
+              with its glacial target rune before your moves run out.
+            </p>
+            <div class="modal-actions">
+              <button class="btn btn-primary btn-lg" id="btn-play" type="button">Begin Crossing</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rules Overlay -->
+        <div class="overlay is-hidden" id="overlay-help">
+          <div class="modal-card">
+            <p class="modal-kicker">Field Guide</p>
+            <h2>How to Play</h2>
+            <ul class="rules-list">
+              <li>Click a row arrow or select a bead and use <strong>Arrow Keys</strong> to slide it across the floe rod.</li>
+              <li>Each bead holds a weight (<strong>1</strong>, <strong>2</strong>, or <strong>3</strong>) on the active side of the divider.</li>
+              <li>Match all row <strong>target runes</strong> on the right edge to clear the fjord level.</li>
+              <li>Cracked ice floes limit moves—plan ahead or use <strong>Undo</strong> to rethink a shift.</li>
+            </ul>
+            <div class="modal-actions">
+              <button class="btn btn-primary" id="btn-close-help" type="button">Back to Board</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Complete / Game Over Overlay -->
+        <div class="overlay is-hidden" id="overlay-end">
+          <div class="modal-card">
+            <p class="modal-kicker" id="end-kicker">Fjord Balanced</p>
+            <h2 id="end-title">Level Complete!</h2>
+            <p class="modal-copy" id="end-copy">All glacial runes are aligned.</p>
+            <div class="modal-actions">
+              <button class="btn btn-primary btn-lg" id="btn-next" type="button">Next Level</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-bar">
+      <span id="status-hint">Click or tap a bead to toggle it across the fjord divider, or use arrow keys.</span>
+      <span class="version-tag">v0.1.0 Foundation</span>
+    </footer>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

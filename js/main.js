@@ -1,0 +1,174 @@
+/**
+ * Entry point for Glacier-Floe Abacus.
+ * Coordinates the game loop, HUD synchronization, overlays, and modules.
+ */
+
+import { COLORS, LEVELS } from "./config.js";
+import { createInitialState, popHistory, pushHistory } from "./state.js";
+import { countMatchedRows, evaluateBoardOutcome, loadLevel, toggleBead } from "./board.js";
+import { GameRenderer } from "./renderer.js";
+import { bindInput } from "./input.js";
+import { AudioEngine } from "./audio.js";
+
+const canvas = document.getElementById("game-canvas");
+const renderer = new GameRenderer(canvas);
+const audio = new AudioEngine();
+const state = createInitialState(0);
+
+loadLevel(state, 0);
+
+// DOM references
+const hudLevel = document.getElementById("hud-level");
+const hudScore = document.getElementById("hud-score");
+const hudMoves = document.getElementById("hud-moves");
+const hudMatches = document.getElementById("hud-matches");
+const btnAudio = document.getElementById("btn-audio");
+const btnUndo = document.getElementById("btn-undo");
+const btnReset = document.getElementById("btn-reset");
+const btnHelp = document.getElementById("btn-help");
+const btnPlay = document.getElementById("btn-play");
+const btnCloseHelp = document.getElementById("btn-close-help");
+const btnNext = document.getElementById("btn-next");
+
+const overlayStart = document.getElementById("overlay-start");
+const overlayHelp = document.getElementById("overlay-help");
+const overlayEnd = document.getElementById("overlay-end");
+const endKicker = document.getElementById("end-kicker");
+const endTitle = document.getElementById("end-title");
+const endCopy = document.getElementById("end-copy");
+
+function syncHUD() {
+  const matched = countMatchedRows(state.rows);
+  hudLevel.textContent = String(state.levelIndex + 1);
+  hudScore.textContent = String(state.score);
+  hudMoves.textContent = `${state.movesUsed} / ${state.moveLimit}`;
+  hudMatches.textContent = `${matched} / ${state.rows.length}`;
+  btnUndo.disabled = state.history.length === 0 || state.phase !== "playing";
+}
+
+function setOverlay(phase) {
+  state.phase = phase;
+  overlayStart.classList.toggle("is-hidden", phase !== "start");
+  overlayHelp.classList.toggle("is-hidden", phase !== "help");
+  overlayEnd.classList.toggle("is-hidden", phase !== "won" && phase !== "lost");
+  syncHUD();
+}
+
+function handleToggleBead(rowIndex, colIndex) {
+  if (state.phase !== "playing") return;
+  pushHistory(state);
+
+  const result = toggleBead(state, rowIndex, colIndex);
+  if (!result.changed) {
+    popHistory(state);
+    return;
+  }
+
+  audio.playSlide();
+
+  const bead = state.rows[rowIndex].beads[colIndex];
+  if (result.matchedNow) {
+    audio.playRowMatch();
+    const geo = renderer.getRowGeometry(rowIndex, state.rows.length);
+    renderer.spawnBurst(state, geo.targetX, geo.y, COLORS.dividerGlow, 16);
+  } else {
+    renderer.spawnBurst(state, bead.x, bead.y, "#bfe6f2", 6);
+  }
+
+  const outcome = evaluateBoardOutcome(state);
+  if (outcome === "won") {
+    audio.playLevelWin();
+    const isFinalLevel = state.levelIndex === LEVELS.length - 1;
+    endKicker.textContent = isFinalLevel ? "Expedition Complete" : "Fjord Balanced";
+    endTitle.textContent = isFinalLevel ? "You Mastered the Fjord!" : "Level Complete!";
+    endCopy.textContent = isFinalLevel
+      ? `Final score: ${state.score}. Play again from the beginning to beat your run.`
+      : `All target runes aligned in ${state.movesUsed} moves. Score: ${state.score}.`;
+    btnNext.textContent = isFinalLevel ? "Play Again" : "Next Level";
+    setOverlay("won");
+  } else if (outcome === "lost") {
+    endKicker.textContent = "Ice Cracked";
+    endTitle.textContent = "Out of Moves";
+    endCopy.textContent = "The floe shifted out of reach. Reset the level to try a cleaner path.";
+    btnNext.textContent = "Retry Level";
+    setOverlay("lost");
+  } else {
+    syncHUD();
+  }
+}
+
+function handleUndo() {
+  if (state.phase !== "playing") return;
+  if (popHistory(state)) {
+    audio.playSlide();
+    syncHUD();
+  }
+}
+
+function handleReset() {
+  loadLevel(state, state.levelIndex);
+  setOverlay("playing");
+}
+
+// Button wiring
+btnPlay.addEventListener("click", () => {
+  audio.ensureContext();
+  setOverlay("playing");
+});
+
+btnHelp.addEventListener("click", () => {
+  setOverlay("help");
+});
+
+btnCloseHelp.addEventListener("click", () => {
+  setOverlay("playing");
+});
+
+btnUndo.addEventListener("click", handleUndo);
+btnReset.addEventListener("click", handleReset);
+
+btnAudio.addEventListener("click", () => {
+  audio.enabled = !audio.enabled;
+  state.audioEnabled = audio.enabled;
+  btnAudio.textContent = audio.enabled ? "🔊" : "🔇";
+  btnAudio.setAttribute("aria-pressed", String(audio.enabled));
+});
+
+btnNext.addEventListener("click", () => {
+  if (state.phase === "won") {
+    const nextIndex = (state.levelIndex + 1) % LEVELS.length;
+    if (nextIndex === 0) state.score = 0;
+    loadLevel(state, nextIndex);
+  } else {
+    loadLevel(state, state.levelIndex);
+  }
+  setOverlay("playing");
+});
+
+// Input wiring
+bindInput({
+  canvas,
+  renderer,
+  getState: () => state,
+  onToggleBead: handleToggleBead,
+  onUndo: handleUndo,
+  onReset: handleReset,
+});
+
+// Handle DPR resize cleanly
+window.addEventListener("resize", () => renderer.configureScale());
+
+// Main loop
+let lastTime = performance.now();
+function frame(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+  state.time += dt;
+
+  renderer.update(state, dt);
+  renderer.render(state);
+  requestAnimationFrame(frame);
+}
+
+syncHUD();
+requestAnimationFrame(frame);

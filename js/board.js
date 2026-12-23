@@ -1,0 +1,81 @@
+/**
+ * Glacier-Floe Abacus board logic:
+ * - Loading level layouts into runtime rows & beads
+ * - Toggling beads across the fjord divider
+ * - Calculating row sums and win/loss conditions
+ */
+
+import { LEVELS, SCORE_RULES } from "./config.js";
+
+export function loadLevel(state, levelIndex) {
+  const safeIndex = ((levelIndex % LEVELS.length) + LEVELS.length) % LEVELS.length;
+  const level = LEVELS[safeIndex];
+
+  state.levelIndex = safeIndex;
+  state.levelName = level.name;
+  state.moveLimit = level.moveLimit;
+  state.movesUsed = 0;
+  state.history = [];
+  state.selected = { row: 0, col: 0 };
+  state.hover = null;
+  state.particles = [];
+
+  state.rows = level.rows.map((rowDef) => ({
+    target: rowDef.target,
+    beads: rowDef.weights.map((weight, col) => ({
+      weight,
+      side: "left", // "left" (inactive) | "right" (active / counted toward target)
+      x: 0,
+      targetX: 0,
+      y: 0,
+      id: `${safeIndex}-${rowDef.target}-${col}`,
+    })),
+  }));
+}
+
+export function getRowSum(row) {
+  return row.beads.reduce((sum, bead) => sum + (bead.side === "right" ? bead.weight : 0), 0);
+}
+
+export function isRowMatched(row) {
+  return getRowSum(row) === row.target;
+}
+
+export function countMatchedRows(rows) {
+  return rows.reduce((count, row) => count + (isRowMatched(row) ? 1 : 0), 0);
+}
+
+export function toggleBead(state, rowIndex, colIndex) {
+  const row = state.rows[rowIndex];
+  if (!row) return { changed: false };
+  const bead = row.beads[colIndex];
+  if (!bead) return { changed: false };
+
+  const wasMatched = isRowMatched(row);
+  bead.side = bead.side === "left" ? "right" : "left";
+  state.movesUsed += 1;
+
+  const nowMatched = isRowMatched(row);
+  if (!wasMatched && nowMatched) {
+    state.score += SCORE_RULES.matchRowBonus;
+  }
+
+  return {
+    changed: true,
+    matchedNow: !wasMatched && nowMatched,
+    sum: getRowSum(row),
+  };
+}
+
+export function evaluateBoardOutcome(state) {
+  const matched = countMatchedRows(state.rows);
+  if (matched === state.rows.length && state.rows.length > 0) {
+    const remaining = Math.max(0, state.moveLimit - state.movesUsed);
+    state.score += SCORE_RULES.levelClearBonus + remaining * SCORE_RULES.unusedMoveBonus;
+    return "won";
+  }
+  if (state.movesUsed >= state.moveLimit) {
+    return "lost";
+  }
+  return "playing";
+}
