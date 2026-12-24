@@ -30,6 +30,7 @@ const btnReset = document.getElementById("btn-reset");
 const btnHelp = document.getElementById("btn-help");
 const btnPlay = document.getElementById("btn-play");
 const btnCloseHelp = document.getElementById("btn-close-help");
+const btnReplay = document.getElementById("btn-replay");
 const btnNext = document.getElementById("btn-next");
 
 const overlayStart = document.getElementById("overlay-start");
@@ -209,6 +210,7 @@ btnCloseHelp.addEventListener("click", () => {
 
 btnUndo.addEventListener("click", handleUndo);
 btnReset.addEventListener("click", handleReset);
+if (btnReplay) btnReplay.addEventListener("click", handleReset);
 
 function handleToggleAudio() {
   audio.enabled = !audio.enabled;
