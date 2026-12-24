@@ -37,13 +37,29 @@ const endKicker = document.getElementById("end-kicker");
 const endTitle = document.getElementById("end-title");
 const endCopy = document.getElementById("end-copy");
 
+const panelSectorName = document.getElementById("panel-sector-name");
+const panelMovesLeft = document.getElementById("panel-moves-left");
+const movesProgressBar = document.getElementById("moves-progressbar");
+const movesProgressFill = document.getElementById("moves-progress-fill");
+
 function syncHUD() {
   const matched = countMatchedRows(state.rows);
+  const remaining = Math.max(0, state.moveLimit - state.movesUsed);
+  const pct = state.moveLimit > 0 ? Math.round((remaining / state.moveLimit) * 100) : 0;
+
   hudLevel.textContent = String(state.levelIndex + 1);
   hudScore.textContent = String(state.score);
   hudMoves.textContent = `${state.movesUsed} / ${state.moveLimit}`;
   hudMatches.textContent = `${matched} / ${state.rows.length}`;
   btnUndo.disabled = state.history.length === 0 || state.phase !== "playing";
+
+  if (panelSectorName) panelSectorName.textContent = state.levelName;
+  if (panelMovesLeft) panelMovesLeft.textContent = `${remaining} left`;
+  if (movesProgressBar) movesProgressBar.setAttribute("aria-valuenow", String(pct));
+  if (movesProgressFill) {
+    movesProgressFill.style.width = `${pct}%`;
+    movesProgressFill.classList.toggle("is-low", remaining <= 3);
+  }
 }
 
 function setOverlay(phase) {
