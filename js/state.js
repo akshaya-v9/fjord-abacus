@@ -7,6 +7,7 @@ export function createInitialState(levelIndex = 0) {
     phase: "start", // "start" | "playing" | "help" | "won" | "lost"
     levelIndex,
     levelName: "",
+    frictionMode: "normal", // "normal" | "high" | "zero"
     rows: [], // Populated by board.js
     score: 0,
     movesUsed: 0,

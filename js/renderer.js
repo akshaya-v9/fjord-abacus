@@ -4,7 +4,7 @@
  * glacial rods, carved weighted beads, target runes, and particles.
  */
 
-import { BOARD_LAYOUT, CANVAS_HEIGHT, CANVAS_WIDTH, COLORS } from "./config.js";
+import { BOARD_LAYOUT, CANVAS_HEIGHT, CANVAS_WIDTH, COLORS, FRICTION_MODES } from "./config.js";
 import { getBoardBalance, getColumnSums, getRowSum, isRowMatched, validateLedger } from "./board.js";
 
 export class GameRenderer {
@@ -137,8 +137,9 @@ export class GameRenderer {
   update(state, dt) {
     this.syncBeadTargets(state);
 
-    // Smooth bead sliding interpolation (skip the actively dragged bead)
-    const ease = 1 - Math.exp(-14 * dt);
+    // Smooth bead sliding interpolation scaled by current room friction mode
+    const friction = FRICTION_MODES[state.frictionMode] || FRICTION_MODES.normal;
+    const ease = 1 - Math.exp(-friction.easeRate * dt);
     state.rows.forEach((row, rIdx) => {
       row.beads.forEach((bead, cIdx) => {
         if (state.drag && state.drag.row === rIdx && state.drag.col === cIdx) {
@@ -286,10 +287,15 @@ export class GameRenderer {
     const board = this.getBoardRect();
 
     // Header label above board
+    const friction = FRICTION_MODES[state.frictionMode] || FRICTION_MODES.normal;
     ctx.fillStyle = COLORS.textMuted;
     ctx.font = "600 13px 'Segoe UI', system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(`FJORD SECTOR ${state.levelIndex + 1}: ${state.levelName.toUpperCase()}`, board.x + 4, board.y - 16);
+
+    ctx.fillStyle = friction.color;
+    ctx.textAlign = "center";
+    ctx.fillText(`ROOM: ${friction.shortLabel}`, board.x + board.width / 2, board.y - 16);
 
     const remaining = Math.max(0, state.moveLimit - state.movesUsed);
     ctx.fillStyle = remaining <= 3 ? COLORS.warnCoral : COLORS.textLight;

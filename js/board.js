@@ -13,6 +13,7 @@ export function loadLevel(state, levelIndex) {
 
   state.levelIndex = safeIndex;
   state.levelName = level.name;
+  state.frictionMode = level.frictionMode || "normal";
   state.moveLimit = level.moveLimit;
   state.movesUsed = 0;
   state.history = [];

@@ -51,10 +51,38 @@ export const COLORS = {
  * Each row contains an array of bead weights (1, 2, or 3) and a target sum
  * for beads placed on the RIGHT (active) side of the fjord divider.
  */
+export const FRICTION_MODES = {
+  normal: {
+    id: "normal",
+    label: "Balanced Fjord",
+    shortLabel: "STANDARD",
+    easeRate: 14,
+    color: "#58e1c1",
+    desc: "Smooth, steady bead sliding.",
+  },
+  high: {
+    id: "high",
+    label: "High Friction · Rime Ice",
+    shortLabel: "HIGH FRICTION",
+    easeRate: 5.5,
+    color: "#f5b95c",
+    desc: "Heavy frost slows bead movement.",
+  },
+  zero: {
+    id: "zero",
+    label: "Zero Friction · Glazed Ice",
+    shortLabel: "ZERO FRICTION",
+    easeRate: 28,
+    color: "#46b5e5",
+    desc: "Slick ice glides beads with snap.",
+  },
+};
+
 export const LEVELS = [
   {
     id: 1,
     name: "Still Inlet",
+    frictionMode: "normal",
     moveLimit: 12,
     rows: [
       { target: 3, weights: [1, 1, 2, 1] },
@@ -66,6 +94,7 @@ export const LEVELS = [
   {
     id: 2,
     name: "Driftwood Reach",
+    frictionMode: "high",
     moveLimit: 14,
     rows: [
       { target: 5, weights: [1, 2, 3, 1, 2] },
@@ -77,6 +106,7 @@ export const LEVELS = [
   {
     id: 3,
     name: "Aurora Narrows",
+    frictionMode: "zero",
     moveLimit: 16,
     rows: [
       { target: 6, weights: [2, 3, 1, 2, 3] },
