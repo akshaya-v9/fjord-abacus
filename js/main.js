@@ -158,17 +158,21 @@ function handleToggleBead(rowIndex, colIndex) {
   if (outcome === "won") {
     audio.playLevelWin();
     const isFinalLevel = state.levelIndex === LEVELS.length - 1;
-    endKicker.textContent = isFinalLevel ? "Expedition Complete" : "Fjord Balanced";
+    const movesLeft = Math.max(0, state.moveLimit - state.movesUsed);
+    const rank = movesLeft >= 6 ? "Flawless" : movesLeft >= 3 ? "Sharp" : "Balanced";
+
+    endKicker.textContent = isFinalLevel ? `Expedition Complete · ${rank}` : `Fjord Balanced · ${rank}`;
     endTitle.textContent = isFinalLevel ? "You Mastered the Fjord!" : "Level Complete!";
     endCopy.textContent = isFinalLevel
-      ? `Final score: ${state.score}. Play again from the beginning to beat your run.`
-      : `All target runes aligned in ${state.movesUsed} moves. Score: ${state.score}.`;
+      ? `Final score: ${state.score} • Solved in ${state.movesUsed}/${state.moveLimit} moves (${formatTime(state.timeRemaining)} left).`
+      : `All target runes aligned in ${state.movesUsed}/${state.moveLimit} moves with ${formatTime(state.timeRemaining)} remaining. Score: ${state.score}.`;
     btnNext.textContent = isFinalLevel ? "Play Again" : "Next Level";
     setOverlay("won");
   } else if (outcome === "lost") {
-    endKicker.textContent = "Ice Cracked";
-    endTitle.textContent = "Out of Moves";
-    endCopy.textContent = "The floe shifted out of reach. Reset the level to try a cleaner path.";
+    const matched = countMatchedRows(state.rows);
+    endKicker.textContent = "Ice Cracked · Out of Moves";
+    endTitle.textContent = "Sector Incomplete";
+    endCopy.textContent = `You aligned ${matched}/${state.rows.length} rows. Current score: ${state.score}. Reset to try a cleaner crossing.`;
     btnNext.textContent = "Retry Level";
     setOverlay("lost");
   } else {
