@@ -14,6 +14,7 @@ export function createInitialState(levelIndex = 0) {
     history: [], // Undo snapshots
     selected: { row: 0, col: 0 },
     hover: null, // { row, col } | null
+    drag: null, // { row, col, startX, moved } | null
     audioEnabled: true,
     particles: [],
     time: 0,

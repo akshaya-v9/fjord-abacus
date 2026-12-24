@@ -137,10 +137,13 @@ export class GameRenderer {
   update(state, dt) {
     this.syncBeadTargets(state);
 
-    // Smooth bead sliding interpolation
+    // Smooth bead sliding interpolation (skip the actively dragged bead)
     const ease = 1 - Math.exp(-14 * dt);
-    state.rows.forEach((row) => {
-      row.beads.forEach((bead) => {
+    state.rows.forEach((row, rIdx) => {
+      row.beads.forEach((bead, cIdx) => {
+        if (state.drag && state.drag.row === rIdx && state.drag.col === cIdx) {
+          return;
+        }
         bead.x += (bead.targetX - bead.x) * ease;
       });
     });
@@ -427,14 +430,23 @@ export class GameRenderer {
       row.beads.forEach((bead, colIndex) => {
         const isSelected = state.selected.row === rowIndex && state.selected.col === colIndex;
         const isHover = state.hover && state.hover.row === rowIndex && state.hover.col === colIndex;
+        const isDragged = state.drag && state.drag.row === rowIndex && state.drag.col === colIndex;
         const palette = COLORS.beadWeights[bead.weight] || COLORS.beadWeights[1];
 
         ctx.save();
-        if (isSelected || isHover) {
+        if (isDragged) {
+          ctx.shadowColor = COLORS.dividerGlow;
+          ctx.shadowBlur = 16;
+        }
+        if (isSelected || isHover || isDragged) {
           ctx.beginPath();
           ctx.arc(bead.x, bead.y, r + 5, 0, Math.PI * 2);
-          ctx.strokeStyle = isSelected ? COLORS.selectionRing : "rgba(237, 247, 251, 0.55)";
-          ctx.lineWidth = isSelected ? 2.5 : 1.5;
+          ctx.strokeStyle = isDragged
+            ? COLORS.dividerGlow
+            : isSelected
+              ? COLORS.selectionRing
+              : "rgba(237, 247, 251, 0.55)";
+          ctx.lineWidth = isSelected || isDragged ? 2.5 : 1.5;
           ctx.stroke();
         }
 
