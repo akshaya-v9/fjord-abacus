@@ -131,6 +131,19 @@ export function toggleBead(state, rowIndex, colIndex) {
   };
 }
 
+/**
+ * Alternates room friction between high-friction (rime ice) and zero-friction
+ * (glazed ice) every `interval` moves to keep puzzles dynamic.
+ */
+export function maybeAlternateFriction(state, interval = 3) {
+  if (state.movesUsed > 0 && state.movesUsed % interval === 0) {
+    const nextMode = state.frictionMode === "high" ? "zero" : "high";
+    state.frictionMode = nextMode;
+    return { shifted: true, mode: nextMode };
+  }
+  return { shifted: false, mode: state.frictionMode };
+}
+
 export function evaluateBoardOutcome(state) {
   const matched = countMatchedRows(state.rows);
   if (matched === state.rows.length && state.rows.length > 0) {

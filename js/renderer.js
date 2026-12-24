@@ -293,9 +293,10 @@ export class GameRenderer {
     ctx.textAlign = "left";
     ctx.fillText(`FJORD SECTOR ${state.levelIndex + 1}: ${state.levelName.toUpperCase()}`, board.x + 4, board.y - 16);
 
+    const movesUntilShift = 3 - (state.movesUsed % 3);
     ctx.fillStyle = friction.color;
     ctx.textAlign = "center";
-    ctx.fillText(`ROOM: ${friction.shortLabel}`, board.x + board.width / 2, board.y - 16);
+    ctx.fillText(`ROOM: ${friction.shortLabel} (SHIFT IN ${movesUntilShift})`, board.x + board.width / 2, board.y - 16);
 
     const remaining = Math.max(0, state.moveLimit - state.movesUsed);
     ctx.fillStyle = remaining <= 3 ? COLORS.warnCoral : COLORS.textLight;

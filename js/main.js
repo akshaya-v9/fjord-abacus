@@ -3,9 +3,9 @@
  * Coordinates the game loop, HUD synchronization, overlays, and modules.
  */
 
-import { COLORS, LEVELS } from "./config.js";
+import { COLORS, FRICTION_MODES, LEVELS } from "./config.js";
 import { createInitialState, popHistory, pushHistory } from "./state.js";
-import { countMatchedRows, evaluateBoardOutcome, loadLevel, toggleBead } from "./board.js";
+import { countMatchedRows, evaluateBoardOutcome, loadLevel, maybeAlternateFriction, toggleBead } from "./board.js";
 import { GameRenderer } from "./renderer.js";
 import { bindInput } from "./input.js";
 import { AudioEngine } from "./audio.js";
@@ -89,6 +89,14 @@ function handleToggleBead(rowIndex, colIndex) {
     renderer.spawnBurst(state, geo.targetX, geo.y, COLORS.dividerGlow, 16);
   } else {
     renderer.spawnBurst(state, bead.x, bead.y, "#bfe6f2", 6);
+  }
+
+  // Dynamically alternate friction state every 3 moves
+  const frictionShift = maybeAlternateFriction(state, 3);
+  if (frictionShift.shifted) {
+    const modeInfo = FRICTION_MODES[frictionShift.mode];
+    const board = renderer.getBoardRect();
+    renderer.spawnBurst(state, board.x + board.width / 2, board.y - 16, modeInfo.color, 10);
   }
 
   const outcome = evaluateBoardOutcome(state);
