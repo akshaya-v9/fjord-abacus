@@ -11,7 +11,8 @@ export class GameRenderer {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
-    this.snowflakes = this.createSnowflakes(34);
+    this.snowflakes = this.createSnowflakes(52);
+    this.iceFloes = this.createIceFloes();
     this.configureScale();
   }
 
@@ -23,14 +24,27 @@ export class GameRenderer {
   }
 
   createSnowflakes(count) {
-    return Array.from({ length: count }, (_, i) => ({
-      x: ((i * 97) % CANVAS_WIDTH),
-      y: ((i * 61) % CANVAS_HEIGHT),
-      r: 1 + (i % 3) * 0.7,
-      speedY: 12 + (i % 5) * 6,
-      drift: 6 + (i % 4) * 3,
-      phase: i * 0.9,
-    }));
+    return Array.from({ length: count }, (_, i) => {
+      const depth = 0.5 + (i % 4) * 0.25;
+      return {
+        x: (i * 97) % CANVAS_WIDTH,
+        y: (i * 61) % CANVAS_HEIGHT,
+        r: (0.9 + (i % 3) * 0.65) * depth,
+        speedY: (10 + (i % 5) * 6) * depth,
+        drift: (6 + (i % 4) * 4) * depth,
+        phase: i * 0.9,
+        alpha: 0.22 + depth * 0.34,
+      };
+    });
+  }
+
+  createIceFloes() {
+    return [
+      { x: 42, y: 572, w: 96, h: 24, drift: 4, phase: 0.2 },
+      { x: 220, y: 598, w: 120, h: 20, drift: 3, phase: 1.5 },
+      { x: 540, y: 586, w: 112, h: 22, drift: 3.5, phase: 2.8 },
+      { x: 758, y: 574, w: 108, h: 26, drift: 4.2, phase: 4.1 },
+    ];
   }
 
   getBoardRect() {
@@ -169,26 +183,100 @@ export class GameRenderer {
   }
 
   drawBackdrop(ctx, time) {
+    // 1. Polar sky to deep fjord water gradient
     const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
-    grad.addColorStop(0, COLORS.waterTop);
-    grad.addColorStop(0.55, COLORS.waterMid);
+    grad.addColorStop(0, "#0b2233");
+    grad.addColorStop(0.24, "#12344a");
+    grad.addColorStop(0.45, COLORS.waterTop);
+    grad.addColorStop(0.75, COLORS.waterMid);
     grad.addColorStop(1, COLORS.waterBottom);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-    // Subtle drifting fjord current lines
+    // 2. Soft aurora ribbons in the upper fjord sky
+    ctx.save();
+    for (let band = 0; band < 2; band++) {
+      ctx.beginPath();
+      const baseY = 38 + band * 26;
+      for (let x = 0; x <= CANVAS_WIDTH; x += 24) {
+        const y = baseY + Math.sin(x * 0.008 + time * 0.35 + band * 1.9) * 14;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = band === 0 ? "rgba(88, 225, 193, 0.14)" : "rgba(70, 181, 229, 0.12)";
+      ctx.lineWidth = band === 0 ? 22 : 16;
+      ctx.lineCap = "round";
+      ctx.filter = "blur(6px)";
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. Distant glacier formations & ridge highlights
+    ctx.save();
+    ctx.fillStyle = "rgba(18, 52, 74, 0.78)";
+    ctx.beginPath();
+    ctx.moveTo(0, 118);
+    ctx.lineTo(86, 48);
+    ctx.lineTo(174, 88);
+    ctx.lineTo(278, 36);
+    ctx.lineTo(382, 82);
+    ctx.lineTo(492, 42);
+    ctx.lineTo(610, 86);
+    ctx.lineTo(724, 34);
+    ctx.lineTo(824, 78);
+    ctx.lineTo(CANVAS_WIDTH, 50);
+    ctx.lineTo(CANVAS_WIDTH, 130);
+    ctx.lineTo(0, 130);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp snow-cap ridge highlights
+    ctx.strokeStyle = "rgba(198, 234, 246, 0.24)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(86, 48);
+    ctx.lineTo(116, 62);
+    ctx.moveTo(278, 36);
+    ctx.lineTo(314, 52);
+    ctx.moveTo(492, 42);
+    ctx.lineTo(526, 55);
+    ctx.moveTo(724, 34);
+    ctx.lineTo(758, 49);
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Frozen water channels with gentle drifting currents
     ctx.strokeStyle = COLORS.currentLine;
     ctx.lineWidth = 2;
-    for (let i = 0; i < 9; i++) {
-      const baseY = 54 + i * 68;
+    for (let i = 0; i < 10; i++) {
+      const baseY = 128 + i * 56;
       ctx.beginPath();
       for (let x = 0; x <= CANVAS_WIDTH; x += 28) {
-        const wave = Math.sin(x * 0.012 + time * 0.55 + i * 1.1) * 6;
+        const wave = Math.sin(x * 0.012 + time * 0.55 + i * 1.1) * 5;
         if (x === 0) ctx.moveTo(x, baseY + wave);
         else ctx.lineTo(x, baseY + wave);
       }
       ctx.stroke();
     }
+
+    // 5. Drifting foreground ice floes below the abacus frame
+    this.iceFloes.forEach((floe) => {
+      const fx = floe.x + Math.sin(time * 0.4 + floe.phase) * floe.drift;
+      const fy = floe.y + Math.cos(time * 0.55 + floe.phase) * 2;
+      ctx.save();
+      ctx.fillStyle = "rgba(176, 224, 238, 0.14)";
+      ctx.strokeStyle = "rgba(210, 242, 252, 0.26)";
+      ctx.lineWidth = 1.2;
+      roundRect(ctx, fx, fy, floe.w, floe.h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Top ice gleam
+      ctx.fillStyle = "rgba(235, 250, 255, 0.16)";
+      roundRect(ctx, fx + 8, fy + 3, floe.w - 16, 4, 2);
+      ctx.fill();
+      ctx.restore();
+    });
   }
 
   drawFrame(ctx, state) {
@@ -345,11 +433,14 @@ export class GameRenderer {
   }
 
   drawSnow(ctx) {
-    ctx.fillStyle = COLORS.snowParticle;
     this.snowflakes.forEach((s) => {
+      ctx.save();
+      ctx.globalAlpha = s.alpha;
+      ctx.fillStyle = COLORS.snowParticle;
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     });
   }
 }
