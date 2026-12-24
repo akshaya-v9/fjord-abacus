@@ -45,6 +45,10 @@ const movesProgressFill = document.getElementById("moves-progress-fill");
 const statusHint = document.getElementById("status-hint");
 
 function getTutorialHint(matchedCount, totalRows) {
+  if (state.levelIndex === 1) {
+    const level = LEVELS[state.levelIndex];
+    return `Level 2 Dual Target: Match all ${totalRows} rows AND reach a combined board sum of ${level.dualTarget}. Watch the calving icebergs!`;
+  }
   if (state.levelIndex !== 0) {
     return "Slide beads across the divider to match every row target before moves or time run out.";
   }
