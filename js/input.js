@@ -4,7 +4,7 @@
 
 import { BOARD_LAYOUT, CANVAS_HEIGHT, CANVAS_WIDTH } from "./config.js";
 
-export function bindInput({ canvas, renderer, getState, onToggleBead, onUndo, onReset }) {
+export function bindInput({ canvas, renderer, getState, onToggleBead, onUndo, onReset, onToggleHelp, onToggleAudio }) {
   function toCanvasCoords(event) {
     const rect = canvas.getBoundingClientRect();
     return {
@@ -97,36 +97,63 @@ export function bindInput({ canvas, renderer, getState, onToggleBead, onUndo, on
 
   function handleKeyDown(event) {
     const state = getState();
+    const key = event.key.toLowerCase();
+
+    // Global shortcuts available during gameplay or help overlay
+    if (key === "escape" && state.phase === "help") {
+      event.preventDefault();
+      onToggleHelp?.();
+      return;
+    }
+    if (key === "m") {
+      event.preventDefault();
+      onToggleAudio?.();
+      return;
+    }
+    if (key === "h" || event.key === "?") {
+      if (state.phase === "playing" || state.phase === "help") {
+        event.preventDefault();
+        onToggleHelp?.();
+      }
+      return;
+    }
+
     if (state.phase !== "playing") return;
 
     const rowCount = state.rows.length;
     if (rowCount === 0) return;
 
-    if (event.key === "ArrowUp") {
+    if (event.key === "ArrowUp" || key === "w") {
       event.preventDefault();
       state.selected.row = (state.selected.row - 1 + rowCount) % rowCount;
       const maxCol = state.rows[state.selected.row].beads.length - 1;
       state.selected.col = Math.min(state.selected.col, maxCol);
-    } else if (event.key === "ArrowDown") {
+    } else if (event.key === "ArrowDown" || key === "s") {
       event.preventDefault();
       state.selected.row = (state.selected.row + 1) % rowCount;
       const maxCol = state.rows[state.selected.row].beads.length - 1;
       state.selected.col = Math.min(state.selected.col, maxCol);
-    } else if (event.key === "ArrowLeft") {
+    } else if (event.key === "ArrowLeft" || key === "a") {
       event.preventDefault();
       const maxCol = state.rows[state.selected.row].beads.length;
       state.selected.col = (state.selected.col - 1 + maxCol) % maxCol;
-    } else if (event.key === "ArrowRight") {
+    } else if (event.key === "ArrowRight" || key === "d") {
       event.preventDefault();
       const maxCol = state.rows[state.selected.row].beads.length;
       state.selected.col = (state.selected.col + 1) % maxCol;
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      state.selected.col = 0;
+    } else if (event.key === "End") {
+      event.preventDefault();
+      state.selected.col = state.rows[state.selected.row].beads.length - 1;
     } else if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
       onToggleBead(state.selected.row, state.selected.col);
-    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+    } else if ((event.ctrlKey || event.metaKey) && key === "z") {
       event.preventDefault();
       onUndo();
-    } else if (event.key.toLowerCase() === "r") {
+    } else if (key === "r") {
       onReset();
     }
   }

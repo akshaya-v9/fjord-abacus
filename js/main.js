@@ -143,12 +143,22 @@ btnCloseHelp.addEventListener("click", () => {
 btnUndo.addEventListener("click", handleUndo);
 btnReset.addEventListener("click", handleReset);
 
-btnAudio.addEventListener("click", () => {
+function handleToggleAudio() {
   audio.enabled = !audio.enabled;
   state.audioEnabled = audio.enabled;
   btnAudio.textContent = audio.enabled ? "🔊" : "🔇";
   btnAudio.setAttribute("aria-pressed", String(audio.enabled));
-});
+}
+
+function handleToggleHelp() {
+  if (state.phase === "help") {
+    setOverlay("playing");
+  } else if (state.phase === "playing") {
+    setOverlay("help");
+  }
+}
+
+btnAudio.addEventListener("click", handleToggleAudio);
 
 btnNext.addEventListener("click", () => {
   if (state.phase === "won") {
@@ -169,6 +179,8 @@ bindInput({
   onToggleBead: handleToggleBead,
   onUndo: handleUndo,
   onReset: handleReset,
+  onToggleHelp: handleToggleHelp,
+  onToggleAudio: handleToggleAudio,
 });
 
 // Handle DPR resize cleanly
