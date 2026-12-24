@@ -22,6 +22,7 @@ const hudLevel = document.getElementById("hud-level");
 const hudScore = document.getElementById("hud-score");
 const hudMoves = document.getElementById("hud-moves");
 const hudTimer = document.getElementById("hud-timer");
+const hudFriction = document.getElementById("hud-friction");
 const hudMatches = document.getElementById("hud-matches");
 const btnAudio = document.getElementById("btn-audio");
 const btnUndo = document.getElementById("btn-undo");
@@ -83,6 +84,12 @@ function syncHUD() {
   if (hudTimer) {
     hudTimer.textContent = formatTime(state.timeRemaining);
     hudTimer.style.color = state.timeRemaining <= 10 ? COLORS.warnCoral : "";
+  }
+  if (hudFriction) {
+    const modeInfo = FRICTION_MODES[state.frictionMode] || FRICTION_MODES.normal;
+    hudFriction.textContent =
+      state.frictionMode === "high" ? "HIGH" : state.frictionMode === "zero" ? "ZERO" : "STD";
+    hudFriction.style.color = modeInfo.color;
   }
   btnUndo.disabled = state.history.length === 0 || state.phase !== "playing" || state.ledgerLocked;
 
