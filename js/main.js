@@ -42,6 +42,20 @@ const panelSectorName = document.getElementById("panel-sector-name");
 const panelMovesLeft = document.getElementById("panel-moves-left");
 const movesProgressBar = document.getElementById("moves-progressbar");
 const movesProgressFill = document.getElementById("moves-progress-fill");
+const statusHint = document.getElementById("status-hint");
+
+function getTutorialHint(matchedCount, totalRows) {
+  if (state.levelIndex !== 0) {
+    return "Slide beads across the divider to match every row target before moves or time run out.";
+  }
+  if (matchedCount === 0) {
+    return "Tutorial 1/3: Click or drag a bead right across the glowing divider to start matching Row 1.";
+  }
+  if (matchedCount < totalRows - 1) {
+    return `Tutorial 2/3: ${matchedCount}/${totalRows} matched! Combine bead weights (1, 2, 3) to align the remaining rows.`;
+  }
+  return "Tutorial 3/3: One row left! Match the final target rune to complete Still Inlet.";
+}
 
 function formatTime(seconds) {
   const s = Math.max(0, Math.ceil(seconds));
@@ -71,6 +85,9 @@ function syncHUD() {
   if (movesProgressFill) {
     movesProgressFill.style.width = `${pct}%`;
     movesProgressFill.classList.toggle("is-low", remaining <= 3);
+  }
+  if (statusHint) {
+    statusHint.textContent = getTutorialHint(matched, state.rows.length);
   }
 }
 
