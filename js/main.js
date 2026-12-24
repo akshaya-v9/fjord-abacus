@@ -21,6 +21,7 @@ loadLevel(state, 0);
 const hudLevel = document.getElementById("hud-level");
 const hudScore = document.getElementById("hud-score");
 const hudMoves = document.getElementById("hud-moves");
+const hudTimer = document.getElementById("hud-timer");
 const hudMatches = document.getElementById("hud-matches");
 const btnAudio = document.getElementById("btn-audio");
 const btnUndo = document.getElementById("btn-undo");
@@ -42,6 +43,13 @@ const panelMovesLeft = document.getElementById("panel-moves-left");
 const movesProgressBar = document.getElementById("moves-progressbar");
 const movesProgressFill = document.getElementById("moves-progress-fill");
 
+function formatTime(seconds) {
+  const s = Math.max(0, Math.ceil(seconds));
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
 function syncHUD() {
   const matched = countMatchedRows(state.rows);
   const remaining = Math.max(0, state.moveLimit - state.movesUsed);
@@ -51,7 +59,11 @@ function syncHUD() {
   hudScore.textContent = String(state.score);
   hudMoves.textContent = `${state.movesUsed} / ${state.moveLimit}`;
   hudMatches.textContent = `${matched} / ${state.rows.length}`;
-  btnUndo.disabled = state.history.length === 0 || state.phase !== "playing";
+  if (hudTimer) {
+    hudTimer.textContent = formatTime(state.timeRemaining);
+    hudTimer.style.color = state.timeRemaining <= 10 ? COLORS.warnCoral : "";
+  }
+  btnUndo.disabled = state.history.length === 0 || state.phase !== "playing" || state.ledgerLocked;
 
   if (panelSectorName) panelSectorName.textContent = state.levelName;
   if (panelMovesLeft) panelMovesLeft.textContent = `${remaining} left`;
@@ -71,7 +83,7 @@ function setOverlay(phase) {
 }
 
 function handleToggleBead(rowIndex, colIndex) {
-  if (state.phase !== "playing") return;
+  if (state.phase !== "playing" || state.ledgerLocked) return;
   pushHistory(state);
 
   const result = toggleBead(state, rowIndex, colIndex);
@@ -200,6 +212,26 @@ function frame(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
   state.time += dt;
+
+  // Countdown timer & automatic ledger lock when time expires
+  if (state.phase === "playing" && !state.ledgerLocked) {
+    const prevWhole = Math.ceil(state.timeRemaining);
+    state.timeRemaining = Math.max(0, state.timeRemaining - dt);
+    const nextWhole = Math.ceil(state.timeRemaining);
+
+    if (nextWhole !== prevWhole) {
+      syncHUD();
+    }
+
+    if (state.timeRemaining <= 0) {
+      state.ledgerLocked = true;
+      endKicker.textContent = "Ledger Locked";
+      endTitle.textContent = "Time Expired";
+      endCopy.textContent = "The glacial timer reached zero and locked the abacus ledger. Retry the sector to balance it in time.";
+      btnNext.textContent = "Retry Level";
+      setOverlay("lost");
+    }
+  }
 
   renderer.update(state, dt);
   renderer.render(state);

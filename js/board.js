@@ -15,6 +15,8 @@ export function loadLevel(state, levelIndex) {
   state.levelName = level.name;
   state.frictionMode = level.frictionMode || "normal";
   state.moveLimit = level.moveLimit;
+  state.timeRemaining = level.timeLimit || 60;
+  state.ledgerLocked = false;
   state.movesUsed = 0;
   state.history = [];
   state.selected = { row: 0, col: 0 };

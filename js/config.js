@@ -84,6 +84,7 @@ export const LEVELS = [
     name: "Still Inlet",
     frictionMode: "normal",
     moveLimit: 12,
+    timeLimit: 60,
     rows: [
       { target: 3, weights: [1, 1, 2, 1] },
       { target: 4, weights: [1, 2, 2, 1] },
@@ -96,6 +97,7 @@ export const LEVELS = [
     name: "Driftwood Reach",
     frictionMode: "high",
     moveLimit: 14,
+    timeLimit: 75,
     rows: [
       { target: 5, weights: [1, 2, 3, 1, 2] },
       { target: 4, weights: [2, 1, 1, 3, 2] },
@@ -108,6 +110,7 @@ export const LEVELS = [
     name: "Aurora Narrows",
     frictionMode: "zero",
     moveLimit: 16,
+    timeLimit: 90,
     rows: [
       { target: 6, weights: [2, 3, 1, 2, 3] },
       { target: 7, weights: [3, 2, 2, 3, 1] },

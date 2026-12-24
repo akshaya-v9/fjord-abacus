@@ -12,6 +12,8 @@ export function createInitialState(levelIndex = 0) {
     score: 0,
     movesUsed: 0,
     moveLimit: 0,
+    timeRemaining: 0,
+    ledgerLocked: false,
     history: [], // Undo snapshots
     selected: { row: 0, col: 0 },
     hover: null, // { row, col } | null
