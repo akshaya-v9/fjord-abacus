@@ -77,6 +77,37 @@ export function getBoardBalance(rows) {
   };
 }
 
+/**
+ * Validates the player's current bead arrangement against target values.
+ * Returns per-row status ("correct" | "over" | "under"), deltas, and overall validity.
+ */
+export function validateLedger(rows) {
+  const entries = rows.map((row, rowIndex) => {
+    const sum = getRowSum(row);
+    const delta = sum - row.target;
+    const status = delta === 0 ? "correct" : delta > 0 ? "over" : "under";
+    return {
+      rowIndex,
+      sum,
+      target: row.target,
+      delta,
+      status,
+    };
+  });
+
+  const correctCount = entries.filter((e) => e.status === "correct").length;
+  const overCount = entries.filter((e) => e.status === "over").length;
+  const underCount = entries.filter((e) => e.status === "under").length;
+
+  return {
+    entries,
+    correctCount,
+    overCount,
+    underCount,
+    allValid: entries.length > 0 && correctCount === entries.length,
+  };
+}
+
 export function toggleBead(state, rowIndex, colIndex) {
   const row = state.rows[rowIndex];
   if (!row) return { changed: false };

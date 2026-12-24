@@ -5,7 +5,7 @@
  */
 
 import { BOARD_LAYOUT, CANVAS_HEIGHT, CANVAS_WIDTH, COLORS } from "./config.js";
-import { getBoardBalance, getColumnSums, getRowSum, isRowMatched } from "./board.js";
+import { getBoardBalance, getColumnSums, getRowSum, isRowMatched, validateLedger } from "./board.js";
 
 export class GameRenderer {
   constructor(canvas) {
@@ -380,26 +380,46 @@ export class GameRenderer {
       }
       ctx.restore();
 
-      // Target rune badge
-      const matched = isRowMatched(row);
-      const sum = getRowSum(row);
-      const badgeW = 78;
+      // Target rune badge with live ledger validation feedback
+      const validation = validateLedger(state.rows).entries[rowIndex];
+      const matched = validation.status === "correct";
+      const isOver = validation.status === "over";
+      const sum = validation.sum;
+      const badgeW = 84;
       const badgeH = 44;
       const bx = geo.targetX - badgeW / 2;
       const by = geo.y - badgeH / 2;
 
-      ctx.fillStyle = matched ? COLORS.targetMatched : COLORS.targetIdle;
-      ctx.strokeStyle = matched ? COLORS.targetMatchedStroke : COLORS.targetIdleStroke;
-      ctx.lineWidth = matched ? 2 : 1.25;
+      ctx.fillStyle = matched
+        ? COLORS.targetMatched
+        : isOver
+          ? "rgba(240, 123, 111, 0.18)"
+          : COLORS.targetIdle;
+      ctx.strokeStyle = matched
+        ? COLORS.targetMatchedStroke
+        : isOver
+          ? COLORS.warnCoral
+          : COLORS.targetIdleStroke;
+      ctx.lineWidth = matched || isOver ? 2 : 1.25;
       roundRect(ctx, bx, by, badgeW, badgeH, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = "700 18px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillStyle = matched ? COLORS.dividerGlow : COLORS.textLight;
-      ctx.fillText(`${sum} / ${row.target}`, geo.targetX, geo.y + 1);
+      ctx.font = "700 17px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillStyle = matched ? COLORS.dividerGlow : isOver ? COLORS.warnCoral : COLORS.textLight;
+      ctx.fillText(`${sum} / ${row.target}`, geo.targetX, geo.y - 5);
+
+      // Compact delta / check indicator
+      ctx.font = "600 10px 'Segoe UI', system-ui, sans-serif";
+      const statusText = matched
+        ? "✓ MATCH"
+        : isOver
+          ? `+${validation.delta} OVER`
+          : `${validation.delta} SHORT`;
+      ctx.fillStyle = matched ? COLORS.dividerGlow : isOver ? COLORS.warnCoral : COLORS.textMuted;
+      ctx.fillText(statusText, geo.targetX, geo.y + 12);
     });
 
     // Bottom calculation summary strip inside the abacus frame
