@@ -5,7 +5,7 @@
  */
 
 import { BOARD_LAYOUT, CANVAS_HEIGHT, CANVAS_WIDTH, COLORS } from "./config.js";
-import { getRowSum, isRowMatched } from "./board.js";
+import { getBoardBalance, getColumnSums, getRowSum, isRowMatched } from "./board.js";
 
 export class GameRenderer {
   constructor(canvas) {
@@ -405,21 +405,38 @@ export class GameRenderer {
     // Bottom calculation summary strip inside the abacus frame
     if (rowCount > 0) {
       const board = this.getBoardRect();
-      const totalActive = state.rows.reduce((acc, row) => acc + getRowSum(row), 0);
-      const totalTarget = state.rows.reduce((acc, row) => acc + row.target, 0);
+      const balance = getBoardBalance(state.rows);
+      const colSums = getColumnSums(state.rows);
       const activeBeads = state.rows.reduce(
         (acc, row) => acc + row.beads.filter((b) => b.side === "right").length,
         0
       );
 
+      const balanceLabel =
+        balance.delta === 0
+          ? "BALANCE: EVEN"
+          : balance.delta > 0
+            ? `BALANCE: +${balance.delta} OVER`
+            : `BALANCE: ${balance.delta} SHORT`;
+
+      const footY = board.y + board.height - 14;
       ctx.save();
       ctx.font = "600 11px 'Segoe UI', system-ui, sans-serif";
       ctx.fillStyle = COLORS.textMuted;
       ctx.textAlign = "left";
-      ctx.fillText(`ACTIVE BEADS: ${activeBeads}`, board.x + BOARD_LAYOUT.framePadding + 4, board.y + board.height - 14);
+      ctx.fillText(`COLS: [${colSums.join(" · ")}]`, board.x + BOARD_LAYOUT.framePadding + 4, footY);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = balance.balanced ? COLORS.dividerGlow : COLORS.warnCoral;
+      ctx.fillText(balanceLabel, board.x + board.width / 2, footY);
+
       ctx.textAlign = "right";
-      ctx.fillStyle = totalActive === totalTarget ? COLORS.dividerGlow : COLORS.textLight;
-      ctx.fillText(`TOTAL: ${totalActive} / ${totalTarget}`, board.x + board.width - BOARD_LAYOUT.framePadding - 4, board.y + board.height - 14);
+      ctx.fillStyle = balance.balanced ? COLORS.dividerGlow : COLORS.textLight;
+      ctx.fillText(
+        `ACTIVE: ${activeBeads} | ${balance.activeTotal} / ${balance.targetTotal}`,
+        board.x + board.width - BOARD_LAYOUT.framePadding - 4,
+        footY
+      );
       ctx.restore();
     }
   }

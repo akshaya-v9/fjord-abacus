@@ -45,6 +45,38 @@ export function countMatchedRows(rows) {
   return rows.reduce((count, row) => count + (isRowMatched(row) ? 1 : 0), 0);
 }
 
+/**
+ * Calculates active bead value totals for each column index across all rows.
+ */
+export function getColumnSums(rows) {
+  const maxCols = rows.reduce((max, row) => Math.max(max, row.beads.length), 0);
+  const totals = Array(maxCols).fill(0);
+  rows.forEach((row) => {
+    row.beads.forEach((bead, colIndex) => {
+      if (bead.side === "right") {
+        totals[colIndex] += bead.weight;
+      }
+    });
+  });
+  return totals;
+}
+
+/**
+ * Computes the overall numerical balance across the abacus board.
+ */
+export function getBoardBalance(rows) {
+  const activeTotal = rows.reduce((sum, row) => sum + getRowSum(row), 0);
+  const targetTotal = rows.reduce((sum, row) => sum + row.target, 0);
+  const delta = activeTotal - targetTotal;
+  return {
+    activeTotal,
+    targetTotal,
+    delta,
+    balanced: delta === 0,
+    rowDeltas: rows.map((row) => getRowSum(row) - row.target),
+  };
+}
+
 export function toggleBead(state, rowIndex, colIndex) {
   const row = state.rows[rowIndex];
   if (!row) return { changed: false };
