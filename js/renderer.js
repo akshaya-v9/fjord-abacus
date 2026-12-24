@@ -328,18 +328,54 @@ export class GameRenderer {
   }
 
   drawRodsAndTargets(ctx, state) {
+    // Abacus rod
     const rowCount = state.rows.length;
     state.rows.forEach((row, rowIndex) => {
       const geo = this.getRowGeometry(rowIndex, rowCount);
       const rodY = geo.y - BOARD_LAYOUT.rodHeight / 2;
+      const isRowHovered = state.hover && state.hover.row === rowIndex;
+
+      // Subtle row highlight strip when hovered
+      if (isRowHovered) {
+        ctx.save();
+        ctx.fillStyle = "rgba(88, 225, 193, 0.06)";
+        roundRect(ctx, geo.innerLeft - 6, geo.y - 30, geo.rodWidth + 12, 60, 12);
+        ctx.fill();
+        ctx.restore();
+      }
 
       // Abacus rod
       const rodGrad = ctx.createLinearGradient(0, rodY, 0, rodY + BOARD_LAYOUT.rodHeight);
-      rodGrad.addColorStop(0, COLORS.rodHighlight);
+      rodGrad.addColorStop(0, isRowHovered ? "#9dd0e6" : COLORS.rodHighlight);
       rodGrad.addColorStop(1, COLORS.rodFill);
       ctx.fillStyle = rodGrad;
       roundRect(ctx, geo.innerLeft, rodY, geo.rodWidth, BOARD_LAYOUT.rodHeight, 6);
       ctx.fill();
+
+      // Alignment position notches along the rod (left reserve & right active)
+      const r = BOARD_LAYOUT.beadRadius;
+      const gap = r * 2 + 8;
+      const slotCount = row.beads.length;
+      ctx.save();
+      for (let i = 0; i < slotCount; i++) {
+        // Left reserve slot marker
+        const lx = geo.innerLeft + r + 10 + i * gap;
+        if (lx < geo.dividerX - 18) {
+          ctx.beginPath();
+          ctx.arc(lx, geo.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(185, 220, 232, 0.28)";
+          ctx.fill();
+        }
+        // Right active slot marker
+        const rx = geo.innerRight - r - 10 - i * gap;
+        if (rx > geo.dividerX + 18) {
+          ctx.beginPath();
+          ctx.arc(rx, geo.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(88, 225, 193, 0.35)";
+          ctx.fill();
+        }
+      }
+      ctx.restore();
 
       // Target rune badge
       const matched = isRowMatched(row);
@@ -362,6 +398,27 @@ export class GameRenderer {
       ctx.fillStyle = matched ? COLORS.dividerGlow : COLORS.textLight;
       ctx.fillText(`${sum} / ${row.target}`, geo.targetX, geo.y + 1);
     });
+
+    // Bottom calculation summary strip inside the abacus frame
+    if (rowCount > 0) {
+      const board = this.getBoardRect();
+      const totalActive = state.rows.reduce((acc, row) => acc + getRowSum(row), 0);
+      const totalTarget = state.rows.reduce((acc, row) => acc + row.target, 0);
+      const activeBeads = state.rows.reduce(
+        (acc, row) => acc + row.beads.filter((b) => b.side === "right").length,
+        0
+      );
+
+      ctx.save();
+      ctx.font = "600 11px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillStyle = COLORS.textMuted;
+      ctx.textAlign = "left";
+      ctx.fillText(`ACTIVE BEADS: ${activeBeads}`, board.x + BOARD_LAYOUT.framePadding + 4, board.y + board.height - 14);
+      ctx.textAlign = "right";
+      ctx.fillStyle = totalActive === totalTarget ? COLORS.dividerGlow : COLORS.textLight;
+      ctx.fillText(`TOTAL: ${totalActive} / ${totalTarget}`, board.x + board.width - BOARD_LAYOUT.framePadding - 4, board.y + board.height - 14);
+      ctx.restore();
+    }
   }
 
   drawBeads(ctx, state) {
@@ -414,6 +471,14 @@ export class GameRenderer {
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(String(bead.weight), bead.x, bead.y + 1);
+
+        // Active-side individual counter pip underneath counted beads
+        if (bead.side === "right") {
+          ctx.beginPath();
+          ctx.arc(bead.x, bead.y + r + 8, 3, 0, Math.PI * 2);
+          ctx.fillStyle = COLORS.dividerGlow;
+          ctx.fill();
+        }
         ctx.restore();
       });
     });
