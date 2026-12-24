@@ -114,11 +114,13 @@ export const LEVELS = [
     id: 3,
     name: "Aurora Narrows",
     frictionMode: "zero",
-    moveLimit: 16,
-    timeLimit: 90,
+    splitLane: true,
+    shiftInterval: 2,
+    moveLimit: 20,
+    timeLimit: 70,
     icebergs: [
-      { row: 1, speed: 1.15, width: 48, phase: 0.2 },
-      { row: 3, speed: 1.35, width: 44, phase: 2.1 },
+      { row: 1, speed: 1.25, width: 48, phase: 0.2 },
+      { row: 3, speed: 1.45, width: 44, phase: 2.1 },
     ],
     rows: [
       { target: 6, weights: [2, 3, 1, 2, 3] },

@@ -49,6 +49,9 @@ function getTutorialHint(matchedCount, totalRows) {
     const level = LEVELS[state.levelIndex];
     return `Level 2 Dual Target: Match all ${totalRows} rows AND reach a combined board sum of ${level.dualTarget}. Watch the calving icebergs!`;
   }
+  if (state.levelIndex === 2) {
+    return "Level 3 Split-Lane: Upper & lower lanes calculate independently. Friction shifts every 2 moves — hurry!";
+  }
   if (state.levelIndex !== 0) {
     return "Slide beads across the divider to match every row target before moves or time run out.";
   }
@@ -135,8 +138,9 @@ function handleToggleBead(rowIndex, colIndex) {
     renderer.spawnBurst(state, bead.x, bead.y, "#bfe6f2", 6);
   }
 
-  // Dynamically alternate friction state every 3 moves
-  const frictionShift = maybeAlternateFriction(state, 3);
+  // Dynamically alternate friction state (faster shifts in split-lane sectors)
+  const level = LEVELS[state.levelIndex];
+  const frictionShift = maybeAlternateFriction(state, level.shiftInterval || 3);
   if (frictionShift.shifted) {
     const modeInfo = FRICTION_MODES[frictionShift.mode];
     const board = renderer.getBoardRect();
