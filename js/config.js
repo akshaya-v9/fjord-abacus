@@ -98,6 +98,7 @@ export const LEVELS = [
     frictionMode: "high",
     moveLimit: 14,
     timeLimit: 75,
+    icebergs: [{ row: 1, speed: 0.9, width: 46, phase: 0.4 }],
     rows: [
       { target: 5, weights: [1, 2, 3, 1, 2] },
       { target: 4, weights: [2, 1, 1, 3, 2] },
@@ -111,6 +112,10 @@ export const LEVELS = [
     frictionMode: "zero",
     moveLimit: 16,
     timeLimit: 90,
+    icebergs: [
+      { row: 1, speed: 1.15, width: 48, phase: 0.2 },
+      { row: 3, speed: 1.35, width: 44, phase: 2.1 },
+    ],
     rows: [
       { target: 6, weights: [2, 3, 1, 2, 3] },
       { target: 7, weights: [3, 2, 2, 3, 1] },

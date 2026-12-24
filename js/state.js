@@ -20,6 +20,7 @@ export function createInitialState(levelIndex = 0) {
     drag: null, // { row, col, startX, moved } | null
     audioEnabled: true,
     particles: [],
+    icebergs: [],
     time: 0,
   };
 }

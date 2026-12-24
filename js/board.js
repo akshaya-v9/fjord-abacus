@@ -22,6 +22,14 @@ export function loadLevel(state, levelIndex) {
   state.selected = { row: 0, col: 0 };
   state.hover = null;
   state.particles = [];
+  state.icebergs = (level.icebergs || []).map((b) => ({
+    row: b.row,
+    speed: b.speed || 1,
+    width: b.width || 44,
+    phase: b.phase || 0,
+    x: 0,
+    y: 0,
+  }));
 
   state.rows = level.rows.map((rowDef) => ({
     target: rowDef.target,

@@ -101,6 +101,17 @@ function setOverlay(phase) {
 
 function handleToggleBead(rowIndex, colIndex) {
   if (state.phase !== "playing" || state.ledgerLocked) return;
+
+  // Check calving iceberg collision blocking the fjord divider crossing
+  const geo = renderer.getRowGeometry(rowIndex, state.rows.length);
+  if (renderer.checkIcebergCollision(state, rowIndex, geo.dividerX)) {
+    renderer.spawnBurst(state, geo.dividerX, geo.y, COLORS.warnCoral, 12);
+    if (statusHint) {
+      statusHint.textContent = "Calving iceberg blocking the divider! Wait for it to drift clear before crossing.";
+    }
+    return;
+  }
+
   pushHistory(state);
 
   const result = toggleBead(state, rowIndex, colIndex);

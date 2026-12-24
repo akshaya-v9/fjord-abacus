@@ -172,6 +172,20 @@ export class GameRenderer {
         s.x = (s.x + CANVAS_WIDTH) % CANVAS_WIDTH;
       }
     });
+
+    // Update calving iceberg obstacles patrolling near the fjord divider
+    state.icebergs.forEach((berg) => {
+      if (berg.row >= state.rows.length) return;
+      const geo = this.getRowGeometry(berg.row, state.rows.length);
+      berg.x = geo.dividerX + Math.sin(state.time * berg.speed + berg.phase) * 52;
+      berg.y = geo.y;
+    });
+  }
+
+  checkIcebergCollision(state, rowIndex, x) {
+    return state.icebergs.some(
+      (berg) => berg.row === rowIndex && Math.abs(x - berg.x) < berg.width / 2 + BOARD_LAYOUT.beadRadius * 0.7
+    );
   }
 
   render(state) {
@@ -181,6 +195,7 @@ export class GameRenderer {
     this.drawBackdrop(ctx, state.time);
     this.drawFrame(ctx, state);
     this.drawRodsAndTargets(ctx, state);
+    this.drawIcebergs(ctx, state);
     this.drawBeads(ctx, state);
     this.drawParticles(ctx, state);
     this.drawSnow(ctx);
@@ -466,6 +481,33 @@ export class GameRenderer {
       );
       ctx.restore();
     }
+  }
+
+  drawIcebergs(ctx, state) {
+    state.icebergs.forEach((berg) => {
+      const hw = berg.width / 2;
+      ctx.save();
+      ctx.translate(berg.x, berg.y);
+      ctx.fillStyle = "rgba(182, 232, 248, 0.85)";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-hw, 14);
+      ctx.lineTo(-hw * 0.6, -16);
+      ctx.lineTo(-hw * 0.1, -24);
+      ctx.lineTo(hw * 0.45, -12);
+      ctx.lineTo(hw, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Subtle danger sheen
+      ctx.fillStyle = "rgba(240, 123, 111, 0.25)";
+      ctx.beginPath();
+      ctx.arc(0, -4, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
   }
 
   drawBeads(ctx, state) {
